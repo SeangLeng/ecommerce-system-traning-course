@@ -1,0 +1,156 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: rocketmq
+
+services:
+  nameserver:
+    image: apache-rocketmq:5.5.0
+    build:
+      context: .
+      args:
+        # 默认钉已发布的 RocketMQ 版本，与 server/pom.xml 的 rocketmq.version 对齐；
+        # 需要跟未发布分支时用 ROCKETMQ_BRANCH=develop ./build.sh 覆盖
+        ROCKETMQ_BRANCH: ${ROCKETMQ_BRANCH:-rocketmq-all-5.5.0}
+        USE_CN_MIRROR: ${USE_CN_MIRROR:-false}
+    container_name: rmq-nameserver
+    command: sh bin/mqnamesrv
+    environment:
+      JAVA_OPT_EXT: -Xms512m -Xmx512m -Xmn256m
+    ports:
+      - "9876:9876"
+
+  broker-0:
+    image: apache-rocketmq:5.5.0
+    container_name: rmq-broker-0
+    command: sh bin/mqbroker -c /etc/rocketmq/broker-0.conf
+    cpus: 1
+    mem_limit: 2g
+    environment:
+      NAMESRV_ADDR: rmq-nameserver:9876
+      JAVA_OPT_EXT: -Xms1g -Xmx1g -Xmn256m -XX:MaxDirectMemorySize=512m
+    volumes:
+      - ./conf/broker-0.conf:/etc/rocketmq/broker-0.conf:ro
+      - broker-0-store:/home/rocketmq/store
+      - broker-0-logs:/home/rocketmq/logs
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+      - "10912:10912"
+    depends_on:
+      - nameserver
+
+  broker-1:
+    image: apache-rocketmq:5.5.0
+    container_name: rmq-broker-1
+    command: sh bin/mqbroker -c /etc/rocketmq/broker-1.conf
+    cpus: 1
+    mem_limit: 2g
+    environment:
+      NAMESRV_ADDR: rmq-nameserver:9876
+      JAVA_OPT_EXT: -Xms1g -Xmx1g -Xmn256m -XX:MaxDirectMemorySize=512m
+    volumes:
+      - ./conf/broker-1.conf:/etc/rocketmq/broker-1.conf:ro
+      - broker-1-store:/home/rocketmq/store
+      - broker-1-logs:/home/rocketmq/logs
+    # broker-1 在配置里直接监听 20909/20911/20912，宿主机 1:1 映射
+    ports:
+      - "20909:20909"
+      - "20911:20911"
+      - "20912:20912"
+    depends_on:
+      - nameserver
+
+  proxy:
+    image: apache-rocketmq:5.5.0
+    container_name: rmq-proxy
+    command: sh bin/mqproxy -pc /etc/rocketmq/rmq-proxy.json
+    cpus: 1
+    mem_limit: 2g
+    environment:
+      JAVA_OPT_EXT: -Xms1g -Xmx1g -Xmn256m -XX:MaxDirectMemorySize=512m
+    volumes:
+      - ./conf/rmq-proxy.json:/etc/rocketmq/rmq-proxy.json:ro
+    ports:
+      - "28080:8080"
+      - "28081:8081"
+    depends_on:
+      - broker-0
+      - broker-1
+    restart: on-failure
+
+  producer:
+    image: apache-rocketmq:5.5.0
+    container_name: rmq-producer
+    command: >
+      sh -c "javac -encoding UTF-8 -cp 'lib/*' -d /tmp/classes /clients/TraceProducer.java
+      && java -cp 'lib/*:/tmp/classes' TraceProducer"
+    environment:
+      # 直连 NameServer，broker 端可见 producer 容器真实连接（供 Studio 客户端连接视图展示）
+      NAMESRV_ADDR: rmq-nameserver:9876
+      TOPIC: StudioTest
+      SEND_INTERVAL_MS: "1000"
+    volumes:
+      - ./clients:/clients:ro
+    depends_on:
+      - broker-0
+      - broker-1
+    restart: on-failure
+
+  consumer:
+    image: apache-rocketmq:5.5.0
+    container_name: rmq-consumer
+    command: >
+      sh -c "javac -encoding UTF-8 -cp 'lib/*' -d /tmp/classes /clients/TraceConsumer.java
+      && java -cp 'lib/*:/tmp/classes' TraceConsumer"
+    environment:
+      # 直连 NameServer，broker 端可见 consumer 容器真实连接（供 Studio 客户端连接视图展示）
+      NAMESRV_ADDR: rmq-nameserver:9876
+      TOPIC: StudioTest
+    volumes:
+      - ./clients:/clients:ro
+    depends_on:
+      - broker-0
+      - broker-1
+    restart: on-failure
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: rocketmq-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./conf/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    # 仅绑定回环，避免公网暴露；Studio 走容器名 rocketmq-prometheus:9090 访问
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - broker-0
+      - broker-1
+    restart: unless-stopped
+
+networks:
+  default:
+    name: rocketmq_net
+    external: true
+
+volumes:
+  broker-0-store:
+  broker-0-logs:
+  broker-1-store:
+  broker-1-logs:
+  prometheus-data:

@@ -26,6 +26,7 @@
         <module>business-service</module>
         <module>gateway-service</module>
         <module>user-service</module>
+        <module>notification-service</module>
     </modules>
 
     <properties>
@@ -54,6 +55,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>mptc.seangleng</groupId>
+                <artifactId>notification-service</artifactId>
+                <!--declare version of dependency to all of module which always use the version the same as parent!-->
+                <version>${project.version}</version>
+            </dependency>
             <dependency>
                 <groupId>mptc.seangleng</groupId>
                 <artifactId>common-core</artifactId>
