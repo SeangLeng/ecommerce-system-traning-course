@@ -13,15 +13,13 @@ import mptc.seangleng.ecommerce.order.entity.Product;
 import mptc.seangleng.ecommerce.order.event.OrderCreatedEvent;
 import mptc.seangleng.ecommerce.order.exception.OrderDomainException;
 import mptc.seangleng.ecommerce.order.mapper.OrderDomainMapper;
-import mptc.seangleng.ecommerce.order.port.output.BusinessRepository;
-import mptc.seangleng.ecommerce.order.port.output.CustomerRepository;
-import mptc.seangleng.ecommerce.order.port.output.OrderRepository;
+import mptc.seangleng.ecommerce.order.port.output.repository.BusinessRepository;
+import mptc.seangleng.ecommerce.order.port.output.repository.CustomerRepository;
+import mptc.seangleng.ecommerce.order.port.output.repository.OrderRepository;
 import mptc.seangleng.ecommerce.order.service.OrderDomainService;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.UUID;
 
 @Component
 @Slf4j
@@ -70,6 +68,9 @@ public class CreateOrderUseCase {
         if (saveOrder == null) {
             throw new OrderDomainException("Could not save order");
         }
+
+        // publish order create event
+        // TODO: Publish order created event
 
         return new CreateOrderResult(saveOrder.getId().value());
     }

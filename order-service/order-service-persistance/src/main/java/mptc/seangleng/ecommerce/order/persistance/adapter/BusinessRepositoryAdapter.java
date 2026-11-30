@@ -5,7 +5,7 @@ import mptc.seangleng.ecommerce.order.entity.Business;
 import mptc.seangleng.ecommerce.order.persistance.entity.BusinessEntity;
 import mptc.seangleng.ecommerce.order.persistance.mapper.BusinessPersistenceMapper;
 import mptc.seangleng.ecommerce.order.persistance.repository.BusinessJpaRepository;
-import mptc.seangleng.ecommerce.order.port.output.BusinessRepository;
+import mptc.seangleng.ecommerce.order.port.output.repository.BusinessRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

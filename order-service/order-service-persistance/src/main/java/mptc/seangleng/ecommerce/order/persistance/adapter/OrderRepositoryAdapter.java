@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import mptc.seangleng.ecommerce.order.persistance.entity.OrderEntity;
 import mptc.seangleng.ecommerce.order.persistance.mapper.OrderPersistenceMapper;
 import mptc.seangleng.ecommerce.order.persistance.repository.OrderJpaRepository;
-import mptc.seangleng.ecommerce.order.port.output.OrderRepository;
+import mptc.seangleng.ecommerce.order.port.output.repository.OrderRepository;
 import mptc.seangleng.ecommerce.order.entity.Order;
 import org.springframework.stereotype.Repository;
 

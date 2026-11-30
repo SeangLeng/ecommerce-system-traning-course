@@ -57,6 +57,12 @@
         <dependencies>
             <dependency>
                 <groupId>mptc.seangleng</groupId>
+                <artifactId>common-rockermq</artifactId>
+                <!--declare version of dependency to all of module which always use the version the same as parent!-->
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>mptc.seangleng</groupId>
                 <artifactId>notification-service</artifactId>
                 <!--declare version of dependency to all of module which always use the version the same as parent!-->
                 <version>${project.version}</version>
