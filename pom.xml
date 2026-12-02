@@ -27,6 +27,7 @@
         <module>gateway-service</module>
         <module>user-service</module>
         <module>notification-service</module>
+        <module>payment-service/payment-service-messaging</module>
     </modules>
 
     <properties>
@@ -224,6 +225,11 @@
             <dependency>
                 <groupId>mptc.seangleng</groupId>
                 <artifactId>user-entity</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>mptc.seangleng</groupId>
+                <artifactId>payment-service-messaging</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
