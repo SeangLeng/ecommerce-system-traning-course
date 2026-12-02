@@ -13,6 +13,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Entity // Create Table
 @Table(name = "order_items")
+@IdClass(OrderItemEntityId.class)
 public class OrderItemEntity {
     @Id
     private Integer id;
@@ -25,6 +26,8 @@ public class OrderItemEntity {
     private BigDecimal price;
     private BigDecimal subTotal;
 
+    @Id
     @ManyToOne
+    @JoinColumn(name = "order_id", nullable = false)
     private OrderEntity order;
 }

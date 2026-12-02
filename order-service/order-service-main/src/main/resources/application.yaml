@@ -37,3 +37,8 @@ spring:
 server:
   port: 8550
   forward-headers-strategy: framework
+
+rocketmq:
+  name-server: 127.0.0.1:9876
+  producer:
+    group: ${spring.application.name}

@@ -13,6 +13,7 @@ import mptc.seangleng.ecommerce.order.entity.Product;
 import mptc.seangleng.ecommerce.order.event.OrderCreatedEvent;
 import mptc.seangleng.ecommerce.order.exception.OrderDomainException;
 import mptc.seangleng.ecommerce.order.mapper.OrderDomainMapper;
+import mptc.seangleng.ecommerce.order.port.output.publisher.OrderCreatedMessagePublisher;
 import mptc.seangleng.ecommerce.order.port.output.repository.BusinessRepository;
 import mptc.seangleng.ecommerce.order.port.output.repository.CustomerRepository;
 import mptc.seangleng.ecommerce.order.port.output.repository.OrderRepository;
@@ -31,6 +32,8 @@ public class CreateOrderUseCase {
     private final CustomerRepository customerRepository;
     private final BusinessRepository businessRepository;
     private final OrderDomainMapper orderDomainMapper;
+
+    private final OrderCreatedMessagePublisher orderCreatedMessagePublisher;
 
 //    @Transactional
     public CreateOrderResult execute(CreateOrderCommand createOrderCommand) {
@@ -69,8 +72,7 @@ public class CreateOrderUseCase {
             throw new OrderDomainException("Could not save order");
         }
 
-        // publish order create event
-        // TODO: Publish order created event
+        orderCreatedMessagePublisher.publish(orderCreatedEvent);
 
         return new CreateOrderResult(saveOrder.getId().value());
     }
