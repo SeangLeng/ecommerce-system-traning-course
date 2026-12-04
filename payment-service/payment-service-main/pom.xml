@@ -18,6 +18,10 @@
         </dependency>
         <dependency>
             <groupId>mptc.seangleng</groupId>
+            <artifactId>payment-service-messaging</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>mptc.seangleng</groupId>
             <artifactId>payment-domain-core</artifactId>
         </dependency>
         <dependency>

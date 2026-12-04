@@ -21,21 +21,20 @@
     <dependencies>
         <dependency>
             <groupId>mptc.seangleng</groupId>
-            <artifactId>order-service-messaging</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>mptc.seangleng</groupId>
             <artifactId>common-rockermq</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc</artifactId>
+            <groupId>mptc.seangleng</groupId>
+            <artifactId>order-service-messaging</artifactId>
         </dependency>
 
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc-test</artifactId>
-            <scope>test</scope>
+            <groupId>mptc.seangleng</groupId>
+            <artifactId>payment-application-service</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
         </dependency>
     </dependencies>
 

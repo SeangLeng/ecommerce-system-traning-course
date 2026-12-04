@@ -1,0 +1,1 @@
+package mptc.seangleng.ecommerce.messaging;

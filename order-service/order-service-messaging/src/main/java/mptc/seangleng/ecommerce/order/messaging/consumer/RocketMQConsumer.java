@@ -1,6 +1,5 @@
 package mptc.seangleng.ecommerce.order.messaging.consumer;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.common.message.MessageExt;
 import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.apache.rocketmq.spring.support.RocketMQHeaders;
