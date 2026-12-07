@@ -8,6 +8,9 @@ import mptc.seangleng.ecommerce.payment.persistence.repository.PaymentJpaReposit
 import mptc.seangleng.ecommerce.payment.port.output.PaymentRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+import java.util.UUID;
+
 @Repository
 @RequiredArgsConstructor
 public class PaymentRepositoryAdapter implements PaymentRepository {
@@ -19,5 +22,11 @@ public class PaymentRepositoryAdapter implements PaymentRepository {
         PaymentEntity paymentEntity = paymentPersistenceMapper.paymentToPaymentEntity(payment);
         PaymentEntity savedPaymentEntity = paymentJpaRepository.save(paymentEntity);
         return paymentPersistenceMapper.paymentEntityToPayment(savedPaymentEntity);
+    }
+
+    @Override
+    public Optional<Payment> findByOrderId(UUID orderId) {
+        return paymentJpaRepository.findByOrderId(orderId)
+                .map(paymentPersistenceMapper::paymentEntityToPayment);
     }
 }

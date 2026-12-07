@@ -1,7 +1,6 @@
 package mptc.seangleng.ecommerce.payment.persistence.adapter;
 
 import lombok.RequiredArgsConstructor;
-import mptc.seangleng.ecommerce.order.ecommerce.valueobject.CustomerId;
 import mptc.seangleng.ecommerce.payment.entity.CreditHistory;
 import mptc.seangleng.ecommerce.payment.persistence.entity.CreditHistoryEntity;
 import mptc.seangleng.ecommerce.payment.persistence.mapper.CreditHistoryPersistenceMapper;
@@ -9,7 +8,11 @@ import mptc.seangleng.ecommerce.payment.persistence.repository.CreditHistoryJpaR
 import mptc.seangleng.ecommerce.payment.port.output.CreditHistoryRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Repository
 @RequiredArgsConstructor
@@ -26,9 +29,13 @@ public class CreditHistoryRepositoryAdapter implements CreditHistoryRepository {
     }
 
     @Override
-    public List<CreditHistory> findByCustomerId(CustomerId customerId) {
-        return creditHistoryJpaRepository.findByCustomerId(customerId.value()).stream()
+    public Optional<List<CreditHistory>> findByCustomerId(UUID customerId) {
+        List<CreditHistory> creditHistories = creditHistoryJpaRepository.findByCustomerId(customerId).stream()
                 .map(creditHistoryPersistenceMapper::creditHistoryEntityToCreditHistory)
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
+        if (creditHistories.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(creditHistories);
     }
 }

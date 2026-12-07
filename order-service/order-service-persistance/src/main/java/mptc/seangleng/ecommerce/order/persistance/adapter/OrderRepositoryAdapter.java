@@ -8,6 +8,9 @@ import mptc.seangleng.ecommerce.order.port.output.repository.OrderRepository;
 import mptc.seangleng.ecommerce.order.entity.Order;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+import java.util.UUID;
+
 @Repository
 @RequiredArgsConstructor
 public class OrderRepositoryAdapter implements OrderRepository {
@@ -16,11 +19,17 @@ public class OrderRepositoryAdapter implements OrderRepository {
 
     @Override
     public Order saveOrder(Order order) {
-        // Map Order to OrderEntity
         OrderEntity orderEntity = orderPersistenceMapper.orderToOrderEntity(order);
-
-        // Map OrderEntity to Order
+        if (orderEntity.getId() != null && orderJpaRepository.existsById(orderEntity.getId())) {
+            orderEntity.setNewEntity(false);
+        }
         OrderEntity saveOrder = orderJpaRepository.save(orderEntity);
         return orderPersistenceMapper.orderEntityToOrder(saveOrder);
+    }
+
+    @Override
+    public Optional<Order> findById(UUID id) {
+        return orderJpaRepository.findById(id)
+                .map(orderPersistenceMapper::orderEntityToOrder);
     }
 }

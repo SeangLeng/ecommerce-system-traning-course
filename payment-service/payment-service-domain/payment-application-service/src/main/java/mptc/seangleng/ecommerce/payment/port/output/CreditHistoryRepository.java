@@ -1,12 +1,13 @@
 package mptc.seangleng.ecommerce.payment.port.output;
 
-import mptc.seangleng.ecommerce.order.ecommerce.valueobject.CustomerId;
 import mptc.seangleng.ecommerce.payment.entity.CreditHistory;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface CreditHistoryRepository {
     CreditHistory save(CreditHistory creditHistory);
 
-    List<CreditHistory> findByCustomerId(CustomerId customerId);
+    Optional<List<CreditHistory>> findByCustomerId(UUID customerId);
 }

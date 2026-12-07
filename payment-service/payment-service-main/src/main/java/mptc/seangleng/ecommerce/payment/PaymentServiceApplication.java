@@ -8,10 +8,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @EntityScan(basePackages = {"mptc.seangleng.ecommerce.payment.persistence"})
 @EnableJpaRepositories(basePackages = {"mptc.seangleng.ecommerce.payment.persistence"})
-@SpringBootApplication(scanBasePackages = {
-        "mptc.seangleng.ecommerce.payment",
-        "mptc.seangleng.ecommerce.messaging"
-})
+@SpringBootApplication
 @EnableDiscoveryClient
 public class PaymentServiceApplication {
     static void main(String[] args) {

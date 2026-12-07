@@ -6,10 +6,10 @@ import mptc.seangleng.ecommerce.order.ecommerce.valueobject.Money;
 import mptc.seangleng.ecommerce.order.ecommerce.valueobject.OrderId;
 import mptc.seangleng.ecommerce.order.ecommerce.valueobject.PaymentId;
 import mptc.seangleng.ecommerce.order.ecommerce.valueobject.PaymentStatus;
-import mptc.seangleng.ecommerce.payment.exception.PaymentDomainException;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public class Payment extends AggregateRoot<PaymentId> {
@@ -28,12 +28,9 @@ public class Payment extends AggregateRoot<PaymentId> {
         createdAt = builder.createdAt;
     }
 
-    public void validatePayment() {
-        if (paymentStatus != null || super.getId() != null) {
-            throw new PaymentDomainException("Payment is not in correct status for initialization");
-        }
+    public void validatePayment(List<String> failureMessages) {
         if (price == null || !price.isAmountGreaterThanZero()) {
-            throw new PaymentDomainException("Total price must be greater than zero");
+            failureMessages.add("Total price must be greater than zero!");
         }
     }
 

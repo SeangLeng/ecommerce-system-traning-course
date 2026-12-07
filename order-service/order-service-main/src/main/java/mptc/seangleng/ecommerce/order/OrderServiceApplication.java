@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @EntityScan(basePackages = {"mptc.seangleng.ecommerce.order.persistance"})
 @EnableJpaRepositories(basePackages = {"mptc.seangleng.ecommerce.order.persistance"})
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "mptc.seangleng.ecommerce.order")
 @EnableDiscoveryClient
 public class OrderServiceApplication {
     static void main(String[] args) {

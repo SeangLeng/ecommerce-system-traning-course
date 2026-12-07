@@ -36,18 +36,19 @@ public class CreatePaymentUseCase {
 
         Payment payment = paymentDomainMapper.createPaymentCommandToPayment(createPaymentCommand);
 
-        CreditEntry creditEntry = creditEntryRepository.findByCustomerId(payment.getCustomerId());
-        if (creditEntry == null) {
-            throw new PaymentDomainException("Could not find credit entry for customer: "
-                    + payment.getCustomerId().value());
-        }
+        CreditEntry creditEntry = creditEntryRepository.findByCustomerId(payment.getCustomerId())
+                .orElseThrow(() -> new PaymentDomainException("Could not find credit entry for customer: "
+                        + payment.getCustomerId().value()));
 
         List<CreditHistory> creditHistories = new ArrayList<>(
-                creditHistoryRepository.findByCustomerId(payment.getCustomerId()));
+                creditHistoryRepository.findByCustomerId(payment.getCustomerId().value())
+                        .orElseThrow(() -> new PaymentDomainException("Could not find credit history for customer: "
+                                + payment.getCustomerId().value())));
         int historyCountBefore = creditHistories.size();
 
+        List<String> failureMessages = new ArrayList<>();
         PaymentEvent paymentEvent = paymentDomainService.validateAndInitiatePayment(
-                payment, creditEntry, creditHistories);
+                payment, creditEntry, creditHistories, failureMessages);
 
         Payment savePayment = paymentRepository.savePayment(payment);
         if (savePayment == null) {

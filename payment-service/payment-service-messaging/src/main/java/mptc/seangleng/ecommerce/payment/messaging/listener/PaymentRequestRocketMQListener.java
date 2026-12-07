@@ -1,15 +1,15 @@
-package mptc.seangleng.ecommerce.messaging.listener;
+package mptc.seangleng.ecommerce.payment.messaging.listener;
 
-import mptc.seangleng.ecommerce.messaging.mapper.PaymentMessagingMapper;
-import mptc.seangleng.ecommerce.order.ecommerce.valueobject.PaymentStatus;
-import mptc.seangleng.ecommerce.payment.port.input.message.PaymentRequestMessageListener;
-import tools.jackson.databind.json.JsonMapper;
 import lombok.extern.slf4j.Slf4j;
+import mptc.seangleng.ecommerce.order.ecommerce.valueobject.PaymentStatus;
 import mptc.seangleng.ecommerce.order.messaging.consumer.RocketMQConsumer;
 import mptc.seangleng.ecommerce.order.messaging.model.PaymentRequestModel;
+import mptc.seangleng.ecommerce.payment.messaging.mapper.PaymentMessagingMapper;
+import mptc.seangleng.ecommerce.payment.port.input.message.PaymentRequestMessageListener;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 @RocketMQMessageListener(
         topic = "ecommerce_order",
@@ -22,8 +22,9 @@ public class PaymentRequestRocketMQListener extends RocketMQConsumer<PaymentRequ
     private final PaymentRequestMessageListener paymentRequestMessageListener;
     private final PaymentMessagingMapper paymentMessagingMapper;
 
-    protected PaymentRequestRocketMQListener(JsonMapper jsonMapper, PaymentRequestMessageListener paymentRequestMessageListener
-    , PaymentMessagingMapper paymentMessagingMapper) {
+    protected PaymentRequestRocketMQListener(JsonMapper jsonMapper,
+                                             PaymentRequestMessageListener paymentRequestMessageListener,
+                                             PaymentMessagingMapper paymentMessagingMapper) {
         super(jsonMapper);
         this.paymentRequestMessageListener = paymentRequestMessageListener;
         this.paymentMessagingMapper = paymentMessagingMapper;

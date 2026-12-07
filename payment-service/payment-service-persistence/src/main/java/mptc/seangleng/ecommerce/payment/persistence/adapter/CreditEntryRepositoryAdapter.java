@@ -9,6 +9,8 @@ import mptc.seangleng.ecommerce.payment.persistence.repository.CreditEntryJpaRep
 import mptc.seangleng.ecommerce.payment.port.output.CreditEntryRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 @RequiredArgsConstructor
 public class CreditEntryRepositoryAdapter implements CreditEntryRepository {
@@ -16,10 +18,9 @@ public class CreditEntryRepositoryAdapter implements CreditEntryRepository {
     private final CreditEntryPersistenceMapper creditEntryPersistenceMapper;
 
     @Override
-    public CreditEntry findByCustomerId(CustomerId customerId) {
+    public Optional<CreditEntry> findByCustomerId(CustomerId customerId) {
         return creditEntryJpaRepository.findByCustomerId(customerId.value())
-                .map(creditEntryPersistenceMapper::creditEntryEntityToCreditEntry)
-                .orElse(null);
+                .map(creditEntryPersistenceMapper::creditEntryEntityToCreditEntry);
     }
 
     @Override
