@@ -4,6 +4,7 @@ import mptc.seangleng.ecommerce.order.ecommerce.entity.AggregateRoot;
 import mptc.seangleng.ecommerce.order.ecommerce.valueobject.*;
 import mptc.seangleng.ecommerce.order.exception.OrderDomainException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -114,15 +115,20 @@ public class Order extends AggregateRoot<OrderId> {
     }
 
     private void updateFailureMessages(List<String> failureMessages) {
-        if (failureMessages != null && this.failureMessages != null) {
-            this.failureMessages.addAll(
-                    failureMessages.stream().filter(message -> !message.isBlank()).toList()
-            );
+        if (failureMessages == null) {
+            return;
         }
-
-        if (this.failureMessages == null) {
-            this.failureMessages = failureMessages;
+        List<String> messagesToAdd = failureMessages.stream()
+                .filter(message -> message != null && !message.isBlank())
+                .toList();
+        if (messagesToAdd.isEmpty()) {
+            return;
         }
+        List<String> updated = this.failureMessages == null
+                ? new ArrayList<>()
+                : new ArrayList<>(this.failureMessages);
+        updated.addAll(messagesToAdd);
+        this.failureMessages = updated;
     }
 
     public CustomerId getCustomerId() {

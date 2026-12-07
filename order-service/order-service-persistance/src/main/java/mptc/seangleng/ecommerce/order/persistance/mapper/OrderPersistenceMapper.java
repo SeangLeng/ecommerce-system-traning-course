@@ -8,7 +8,10 @@ import mptc.seangleng.ecommerce.order.persistance.entity.OrderEntity;
 import mptc.seangleng.ecommerce.order.persistance.entity.OrderItemEntity;
 import org.mapstruct.*;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Mapper(componentModel = "spring")
 public interface OrderPersistenceMapper {
@@ -59,7 +62,13 @@ public interface OrderPersistenceMapper {
 
     @Named("mapFailureMessagesToList")
     default List<String> mapFailureMessagesToList(String failureMessages) {
-        return failureMessages == null ? List.of("") : List.of(failureMessages);
+        if (failureMessages == null || failureMessages.isBlank()) {
+            return new ArrayList<>();
+        }
+        return Arrays.stream(failureMessages.split(","))
+                .map(String::trim)
+                .filter(message -> !message.isBlank())
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     @AfterMapping
