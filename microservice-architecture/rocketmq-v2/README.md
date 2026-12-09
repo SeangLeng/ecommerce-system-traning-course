@@ -35,7 +35,7 @@ cd deploy/rocketmq
 ./build.sh
 
 # 换 RocketMQ 版本时同时改两处：Dockerfile 的 ROCKETMQ_BRANCH 默认值、
-# docker-compose.yml 的 image tag（apache-rocketmq:<version>）
+# docker-compose.yaml 的 image tag（apache-rocketmq:<version>）
 # 临时跟未发布分支：ROCKETMQ_BRANCH=develop ./build.sh
 
 # 2. 拉起集群与收发客户端（compose 把 rocketmq_net 声明为 external，需先创建）
